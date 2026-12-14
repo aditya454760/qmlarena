@@ -1,0 +1,20 @@
+# A 2-minute smoke-test benchmark. Run with:  qmlarena run configs/quick.yaml
+name: quick
+output_dir: results/quick
+seeds: [0, 1]
+test_size: 0.3
+cv_folds: 3
+
+datasets:
+  - name: moons
+    n_samples: 120
+    n_features: [2]
+
+models:
+  - logreg
+  - svm_rbf
+  - name: vqc
+    grid: {n_layers: [1, 2]}
+    params: {max_steps: 40}
+  - name: iqp_kernel
+    grid: {bandwidth: [0.5, 1.0]}

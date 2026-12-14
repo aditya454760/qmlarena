@@ -1,0 +1,22 @@
+# Anaconda environment. Create and activate it with:
+#   conda env create -f environment.yml
+#   conda activate qmlarena
+name: qmlarena
+channels:
+  - conda-forge
+dependencies:
+  - python=3.11
+  - numpy
+  - scikit-learn
+  - pandas
+  - matplotlib
+  - pyyaml
+  - jupyter
+  - pytest
+  - pip
+  - pip:
+      - pennylane
+      - pennylane-qiskit
+      - qiskit-aer
+      - qiskit-ibm-runtime
+      - -e .

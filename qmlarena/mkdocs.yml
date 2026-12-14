@@ -1,0 +1,12 @@
+site_name: qmlarena
+site_description: Fair benchmarks of quantum vs classical classifiers
+repo_url: https://github.com/aditya454760/qmlarena
+theme:
+  name: material
+nav:
+  - Home: index.md
+  - Installation: installation.md
+  - Concepts: concepts.md
+  - Configuration: configuration.md
+  - Extending: extending.md
+  - API reference: api.md

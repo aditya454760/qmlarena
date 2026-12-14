@@ -1,0 +1,36 @@
+# The flagship study: are quantum classifiers better than tuned classical ones?
+# Every model gets a hyper-parameter search on the training set, 5 seeds each.
+name: flagship
+output_dir: results/flagship
+seeds: [0, 1, 2, 3, 4]
+test_size: 0.3
+cv_folds: 3
+n_jobs: 4   # parallel cross-validation; set to 1 if you hit memory issues
+
+datasets:
+  - name: moons
+    n_samples: 200
+    n_features: [2]
+  - name: linearly_separable
+    n_samples: 200
+    n_features: [4]
+  - name: hidden_manifold
+    n_samples: 200
+    n_features: [4]
+  - name: breast_cancer
+    n_samples: 200
+    n_features: [4]
+
+models:
+  # classical baselines (default grids from the registry)
+  - logreg
+  - svm_rbf
+  - mlp
+  # quantum models
+  - name: vqc
+    params: {max_steps: 80}
+  - name: reuploading
+    params: {max_steps: 80}
+  - name: separable
+    params: {max_steps: 80}
+  - iqp_kernel

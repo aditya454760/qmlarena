@@ -1,0 +1,56 @@
+[build-system]
+requires = ["setuptools>=68", "wheel"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "qmlarena"
+version = "0.1.0"
+description = "Fair, reproducible benchmarks of quantum vs classical classifiers (PennyLane + scikit-learn)"
+readme = "README.md"
+requires-python = ">=3.11"
+license = { text = "MIT" }
+authors = [{ name = "Aditya Narayan" }]
+keywords = ["quantum machine learning", "benchmark", "pennylane", "qiskit", "variational circuits", "quantum kernels"]
+classifiers = [
+  "Programming Language :: Python :: 3",
+  "License :: OSI Approved :: MIT License",
+  "Intended Audience :: Science/Research",
+  "Topic :: Scientific/Engineering :: Physics",
+  "Topic :: Scientific/Engineering :: Artificial Intelligence",
+]
+dependencies = [
+  "pennylane>=0.45",
+  "scikit-learn>=1.3",
+  "numpy>=1.24",
+  "pandas>=2.0",
+  "matplotlib>=3.7",
+  "pyyaml>=6.0",
+]
+
+[project.optional-dependencies]
+qiskit = ["pennylane-qiskit>=0.45", "qiskit-aer>=0.15", "qiskit-ibm-runtime>=0.30"]
+dev = ["pytest>=7", "pytest-cov", "ruff", "nbmake", "jupyter"]
+docs = ["mkdocs-material>=9"]
+
+[project.scripts]
+qmlarena = "qmlarena.cli:main"
+
+[project.urls]
+Homepage = "https://github.com/aditya454760/qmlarena"
+Issues = "https://github.com/aditya454760/qmlarena/issues"
+
+[tool.setuptools.packages.find]
+where = ["src"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+addopts = "-q"
+
+[tool.ruff]
+line-length = 110
+target-version = "py311"
+extend-exclude = ["examples"]
+
+[tool.ruff.lint]
+select = ["E", "F", "I", "W"]
+ignore = ["E501"]

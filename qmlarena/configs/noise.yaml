@@ -1,0 +1,25 @@
+# How fast does each quantum model degrade under hardware noise?
+# Noisy circuits are simulated with density matrices (slower), so we keep it small.
+name: noise
+output_dir: results/noise
+seeds: [0, 1, 2]
+
+datasets:
+  - name: moons
+    n_samples: 150
+    n_features: [2]
+
+models:
+  - name: reuploading
+    grid: {n_layers: [2]}
+    params: {max_steps: 60, learning_rate: 0.05}
+  - name: separable
+    grid: {n_layers: [2]}
+    params: {max_steps: 60, learning_rate: 0.05}
+  - name: iqp_kernel
+    grid: {C: [1.0], bandwidth: [0.5]}
+
+noise:
+  - {name: none}
+  - {name: depolarizing, strength: [0.02, 0.05, 0.1, 0.2]}
+  - {name: amplitude_damping, strength: [0.02, 0.05, 0.1, 0.2]}
