@@ -9,7 +9,7 @@ Scaling and the train/test split are done later by the runner, so datasets
 only need to produce raw numbers.
 """
 
-from qmlarena.datasets import real, synthetic  # noqa: F401  (registers them)
+from qmlarena.datasets import qkd, real, synthetic  # noqa: F401  (registers them)
 from qmlarena.registry import DATASETS
 
 
