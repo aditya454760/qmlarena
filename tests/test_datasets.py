@@ -3,7 +3,7 @@ import pytest
 
 from qmlarena.datasets import load_dataset
 
-NAMES = ["moons", "linearly_separable", "hidden_manifold", "breast_cancer"]
+NAMES = ["moons", "linearly_separable", "hidden_manifold", "breast_cancer", "qkd_attack"]
 
 
 @pytest.mark.parametrize("name", NAMES)
@@ -28,3 +28,21 @@ def test_linearly_separable_is_separable():
 
     X, y = load_dataset("linearly_separable", n_samples=200, n_features=4, seed=0)
     assert LinearSVC(C=100, max_iter=20000).fit(X, y).score(X, y) == 1.0
+
+
+def test_qkd_attack_physics():
+    """Benign windows violate the Bell bound; intercept-resend raises QBER and lowers S."""
+    from qmlarena.datasets.qkd import QKD_FEATURES
+
+    X, y = load_dataset("qkd_attack", n_samples=600, n_features=6, seed=0, attacks=("intercept_resend",))
+    qber, s = QKD_FEATURES.index("qber"), QKD_FEATURES.index("chsh_s")
+    assert X[y == 0, s].mean() > 2.5  # close to 2*sqrt(2)*V
+    assert X[y == 1, qber].mean() > X[y == 0, qber].mean()
+    assert X[y == 1, s].mean() < X[y == 0, s].mean()
+
+
+def test_qkd_attack_rejects_bad_args():
+    with pytest.raises(ValueError):
+        load_dataset("qkd_attack", n_samples=20, n_features=7)
+    with pytest.raises(ValueError):
+        load_dataset("qkd_attack", n_samples=20, n_features=2, attacks=("photon_number_splitting",))
