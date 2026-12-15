@@ -1,5 +1,11 @@
 # Changelog
 
+## Unreleased
+
+- New dataset `qkd_attack`: monitoring windows of an entanglement-based QKD link (QBER, Bell-CHSH S,
+  arrival-time width, centroid, rate, entropy), benign vs intercept-resend, time-shift or blinding attack.
+- New study `configs/qkd.yaml` (70 runs) with results in `results/qkd/` and a README section.
+
 ## 0.1.0 (2026-12)
 
 First release.
