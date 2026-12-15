@@ -26,7 +26,8 @@ tune the baselines, never touch the test set, use several seeds, and include con
 - **4 quantum models** in PennyLane: a variational classifier, a data re-uploading classifier,
   a *no-entanglement control*, and an IQP quantum-kernel SVM.
 - **3 tuned classical baselines** from scikit-learn: logistic regression, RBF SVM, MLP.
-- **4 datasets**: two moons, linearly separable, hidden manifold (after Bowles et al.), breast cancer.
+- **5 datasets**: two moons, linearly separable, hidden manifold (after Bowles et al.), breast cancer,
+  and **QKD attack detection** (monitoring windows of an entanglement-based quantum key distribution link).
 - **Noise**: depolarizing, amplitude damping and bit-flip channels (density-matrix simulation),
   plus **real IBM device noise** through Qiskit Aer.
 - **scikit-learn compatible**: every model works with `GridSearchCV`, `cross_val_score`, `Pipeline`.
@@ -162,11 +163,44 @@ on an unentangled qubit, depolarizing only shrinks `<Z>` by a constant factor, w
 readout weights undo. `examples/03_noise_and_qiskit.ipynb` also evaluates a trained model on
 Qiskit Aer with the noise of the IBM *FakeManilaV2* device.
 
+### Application: detecting eavesdroppers on a QKD link
+
+`configs/qkd.yaml`: can quantum classifiers spot an attack on a quantum key distribution link?
+Each sample is one monitoring window of an entanglement-based (BBM92) link: QBER, Bell-CHSH
+value S, and the width and centroid of photon arrival times. Benign windows drift; attacked
+windows carry a mostly weak intercept-resend, time-shift or detector-blinding attack. The
+generator (`qkd_attack`, in `src/qmlarena/datasets/qkd.py`) is a small textbook model of this task,
+not a full link simulator. 2 feature sets × 7 models × 5 seeds = 70 runs, about 4 minutes
+(full report: [results/qkd/report.md](results/qkd/report.md)).
+
+| family | model | d=2 (QBER, S) | d=4 (+ arrival-time width, centroid) |
+|---|---|---|---|
+| classical | logreg | 0.743 ± 0.042 | 0.773 ± 0.053 |
+| classical | mlp | 0.753 ± 0.027 | 0.833 ± 0.039 |
+| classical | svm_rbf | **0.757 ± 0.030** | 0.840 ± 0.030 |
+| quantum | iqp_kernel | 0.737 ± 0.027 | **0.850 ± 0.020** |
+| quantum | reuploading | 0.737 ± 0.030 | 0.830 ± 0.045 |
+| quantum | separable | 0.730 ± 0.022 | 0.833 ± 0.031 |
+| quantum | vqc | 0.737 ± 0.032 | 0.817 ± 0.033 |
+
+**What we found**
+
+1. **Timing features matter more than the model.** Adding the arrival-time width and centroid
+   lifts every non-linear model by about 8–11 points, because time-shift attacks barely move the
+   QBER or S but do change the timing statistics. Logistic regression gains less (+3 points): the
+   timing signature is not linear.
+2. **Quantum and classical tie.** The best quantum model (IQP kernel, 0.850) and the best classical
+   model (RBF-SVM, 0.840) differ by 0.010, well inside the seed-to-seed spread of 60 test windows.
+   On QBER and S alone, every classical non-linear model is slightly ahead.
+3. **Again, entanglement is not the ingredient.** The `separable` control matches the entangled
+   `reuploading` model (0.833 vs 0.830).
+
 Reproduce everything with:
 
 ```bash
 qmlarena run configs/flagship.yaml
 qmlarena run configs/noise.yaml
+qmlarena run configs/qkd.yaml
 ```
 
 ## Examples
@@ -188,12 +222,12 @@ src/qmlarena/
   noise.py         noise models (PennyLane channels, Qiskit Aer)
   cli.py           `qmlarena` command
   models/          base class, quantum models, quantum kernel, classical baselines
-  datasets/        synthetic and real datasets
-configs/           quick, flagship and noise studies
+  datasets/        synthetic, real and QKD attack-detection datasets
+configs/           quick, flagship, noise and QKD studies
 examples/          Jupyter notebooks
 docs/              documentation (mkdocs)
 tests/             pytest suite
-results/           flagship and noise results
+results/           flagship, noise and QKD results
 ```
 
 ## Documentation
