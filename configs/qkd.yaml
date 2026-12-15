@@ -1,0 +1,27 @@
+# Quantum vs classical classifiers on QKD attack detection.
+# Each sample is one monitoring window of an entanglement-based QKD link
+# (QBER, Bell-CHSH S, arrival-time width and centroid); label = eavesdropper active.
+# Benign windows drift; attacks (intercept-resend, time-shift, blinding) are mostly weak.
+name: qkd
+output_dir: results/qkd
+seeds: [0, 1, 2, 3, 4]
+test_size: 0.3
+cv_folds: 3
+n_jobs: 4
+
+datasets:
+  - name: qkd_attack
+    n_samples: 200
+    n_features: [2, 4]
+
+models:
+  - logreg
+  - svm_rbf
+  - mlp
+  - name: vqc
+    params: {max_steps: 80}
+  - name: reuploading
+    params: {max_steps: 80}
+  - name: separable
+    params: {max_steps: 80}
+  - iqp_kernel
